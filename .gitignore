@@ -1,0 +1,7 @@
+build/
+__pycache__/
+*.img
+*.vhd
+*.vhdx
+*.suche
+*.log
