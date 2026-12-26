@@ -1,0 +1,438 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Datino File Recovery" Width="1200" Height="780" MinWidth="980" MinHeight="640" WindowStartupLocation="CenterScreen"
+        Background="#F3F6F6" FontFamily="Segoe UI" FontSize="14" Foreground="#16262C" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Ink" Color="#16262C"/>
+    <SolidColorBrush x:Key="Muted" Color="#546870"/>
+    <SolidColorBrush x:Key="Line" Color="#D7E0E1"/>
+    <SolidColorBrush x:Key="Accent" Color="#0B6B70"/>
+    <SolidColorBrush x:Key="AccentDark" Color="#085055"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#E1F0F0"/>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <Style x:Key="H1" TargetType="TextBlock"><Setter Property="FontSize" Value="26"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style x:Key="H2" TargetType="TextBlock"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style x:Key="P" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="LineHeight" Value="20"/></Style>
+    <Style x:Key="Icon" TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource Icons}"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Rectangle Margin="-3" StrokeThickness="2" Stroke="#16262C" RadiusX="9" RadiusY="9"/></ControlTemplate></Setter.Value></Setter></Style>
+
+    <Style x:Key="Primary" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="{StaticResource Accent}"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="15"/><Setter Property="Padding" Value="22,11"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource AccentDark}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Background" Value="#C3D0D1"/><Setter Property="Foreground" Value="#61747A"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Secondary" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Padding" Value="18,10"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" Background="White" BorderBrush="#B4C3C6" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource AccentSoft}"/><Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#8A9A9F"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Link" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Accent}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border Background="Transparent" Padding="0,4"><TextBlock x:Name="t" Text="{TemplateBinding Content}" TextWrapping="Wrap"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t" Property="TextDecorations" Value="Underline"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="10"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/></Style>
+
+    <!-- Auswahlzeile mit rundem Punkt -->
+    <Style x:Key="Pick" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="b" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1.5" CornerRadius="8" Padding="14,12">
+          <DockPanel>
+            <Grid Width="20" Height="20" DockPanel.Dock="Left" Margin="0,1,12,0" VerticalAlignment="Top">
+              <Ellipse x:Name="o" Stroke="#8FA3A8" StrokeThickness="1.5" Fill="White"/><Ellipse x:Name="d" Width="10" Height="10" Fill="{StaticResource Accent}" Visibility="Hidden"/>
+            </Grid>
+            <ContentPresenter/>
+          </DockPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#8DBBBD"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/><Setter TargetName="b" Property="Background" Value="#F0F8F8"/><Setter TargetName="d" Property="Visibility" Value="Visible"/><Setter TargetName="o" Property="Stroke" Value="{StaticResource Accent}"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <!-- Reiter fuer Dateiarten -->
+    <Style x:Key="Tab" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="b" Background="Transparent" CornerRadius="7" Padding="12,8" Margin="0,0,4,0"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#E4ECED"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource Accent}"/><Setter Property="Foreground" Value="White"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <!-- Reiter in der dunklen Kopfzeile -->
+    <Style x:Key="HeadTab" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#C4DADC"/><Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="FocusVisualStyle"><Setter.Value><Style><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Rectangle Margin="1" StrokeThickness="2" Stroke="White" RadiusX="7" RadiusY="7"/></ControlTemplate></Setter.Value></Setter></Style></Setter.Value></Setter>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="b" Background="Transparent" CornerRadius="7" Padding="12,8" Margin="0,0,4,0"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1C454C"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="#24555D"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="HelpH" TargetType="TextBlock" BasedOn="{StaticResource H2}"><Setter Property="FontSize" Value="18"/><Setter Property="Margin" Value="0,30,0,10"/></Style>
+    <Style x:Key="Num" TargetType="Border"><Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Background" Value="{StaticResource AccentSoft}"/><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Margin" Value="0,0,14,0"/></Style>
+    <Style x:Key="NumT" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource AccentDark}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <Style x:Key="Term" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+
+    <Style TargetType="CheckBox"><Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+
+    <Style TargetType="ProgressBar">
+      <Setter Property="Height" Value="12"/><Setter Property="Foreground" Value="{StaticResource Accent}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
+        <Grid><Border x:Name="PART_Track" Background="#DCE5E6" CornerRadius="6"/><Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="6"/></Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Field" TargetType="TextBox">
+      <Setter Property="Padding" Value="8,7"/><Setter Property="BorderBrush" Value="#B4C3C6"/><Setter Property="Background" Value="White"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/><Setter TargetName="b" Property="BorderThickness" Value="2"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="GridViewColumnHeader">
+      <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="GridViewColumnHeader">
+        <Grid><Border Background="#F7FAFA" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="6,8"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
+          <Thumb x:Name="PART_HeaderGripper" HorizontalAlignment="Right" Width="8" Cursor="SizeWE"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Rectangle Width="1" Fill="#D7E0E1" Margin="0,7"/></Border></ControlTemplate></Thumb.Template></Thumb></Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Row" TargetType="ListViewItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListViewItem">
+        <Border x:Name="b" Background="White" BorderBrush="#EBF0F0" BorderThickness="0,0,0,1" Height="34"><GridViewRowPresenter VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#F2F8F8"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="#D8ECEC"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Node" TargetType="TreeViewItem">
+      <Setter Property="IsExpanded" Value="{Binding Expanded, Mode=TwoWay}"/><Setter Property="IsSelected" Value="{Binding Chosen, Mode=TwoWay}"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TreeViewItem">
+        <StackPanel>
+          <Border x:Name="b" CornerRadius="5" Padding="2,4" Background="Transparent"><DockPanel>
+            <ToggleButton x:Name="e" DockPanel.Dock="Left" Width="18" Height="18" Focusable="False" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}">
+              <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"><TextBlock x:Name="c" Text="&#xE76C;" FontFamily="{StaticResource Icons}" FontSize="9" Foreground="#546870" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="c" Property="Text" Value="&#xE70D;"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
+            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/></DockPanel></Border>
+          <ItemsPresenter x:Name="i" Margin="14,0,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsExpanded" Value="True"><Setter TargetName="i" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="HasItems" Value="False"><Setter TargetName="e" Property="Visibility" Value="Hidden"/></Trigger>
+          <Trigger SourceName="b" Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#EEF4F4"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="#D8ECEC"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <!-- Kopf mit Logo, Reitern und den vier Schritten -->
+    <Border Background="#12343A" Padding="24,8,28,8">
+      <DockPanel LastChildFill="False">
+        <Image x:Name="Logo" Width="46" Height="46" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Datino logo"/>
+        <StackPanel VerticalAlignment="Center"><TextBlock Text="Datino" FontSize="19" LineHeight="23" FontWeight="SemiBold" Foreground="White"/><TextBlock Text="File Recovery" FontSize="12" Foreground="#A9C4C8"/></StackPanel>
+        <Border Background="#F2C14E" CornerRadius="4" Padding="6,1,6,2" Margin="10,3,0,0" VerticalAlignment="Center" ToolTip="Test version: use at your own risk"><TextBlock Text="BETA" FontSize="11" FontWeight="Bold" Foreground="#16262C"/></Border>
+        <StackPanel x:Name="HeadTabs" Orientation="Horizontal" Margin="22,0,0,0" VerticalAlignment="Center">
+          <RadioButton x:Name="TabRecover" GroupName="Reiter" Style="{StaticResource HeadTab}" Content="Recover" IsChecked="True"/>
+          <RadioButton x:Name="TabHelp" GroupName="Reiter" Style="{StaticResource HeadTab}" Content="How it works"/>
+        </StackPanel>
+        <StackPanel x:Name="Steps" Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Hinweis beim ersten Start -->
+    <ScrollViewer x:Name="PageNotice" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel Width="600" Margin="28,30,28,30" VerticalAlignment="Center">
+        <Image x:Name="LogoBig" Width="150" Height="150" HorizontalAlignment="Left" Margin="-6,0,0,6" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <TextBlock Style="{StaticResource H1}" Text="This is a beta version"/>
+        <TextBlock Style="{StaticResource P}" Foreground="{StaticResource Ink}" FontSize="15" LineHeight="23" Margin="0,12,0,0" Text="Datino File Recovery has been tested, but only on a small number of drives, and it may still contain errors. There is no guarantee that files will be found or that recovered files are complete."/>
+        <TextBlock Style="{StaticResource P}" Foreground="{StaticResource Ink}" FontSize="15" LineHeight="23" Margin="0,12,0,0" Text="You use it at your own risk. To the extent permitted by law, the author accepts no liability for lost data or any other damage."/>
+        <TextBlock Style="{StaticResource P}" Foreground="{StaticResource Ink}" FontSize="15" LineHeight="23" Margin="0,12,0,0" Text="If your data is irreplaceable or the drive makes unusual noises, switch it off and contact a professional data recovery service."/>
+        <DockPanel Margin="0,26,0,0" LastChildFill="False"><Button x:Name="BtnAccept" Style="{StaticResource Primary}" Content="I understand, continue"/><Button x:Name="BtnDecline" Style="{StaticResource Secondary}" Content="Exit" Margin="12,0,0,0"/></DockPanel>
+        <TextBlock Foreground="{StaticResource Muted}" FontSize="12.5" Margin="0,26,0,0" Text="© 2026 Alexander Gresbek"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Reiter "How it works" -->
+    <ScrollViewer x:Name="PageHelp" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel MaxWidth="780" Margin="28,28,28,40">
+        <TextBlock Style="{StaticResource H1}" Text="How it works"/>
+        <TextBlock Style="{StaticResource P}" FontSize="15" LineHeight="22" Margin="0,6,0,18" Text="Datino finds files on formatted or damaged drives and copies them to another drive."/>
+        <Border Background="#FFF4DC" BorderBrush="#E8C987" BorderThickness="1" CornerRadius="8" Padding="16,12">
+          <TextBlock TextWrapping="Wrap" LineHeight="20"><Run FontWeight="SemiBold" Text="Most important:"/><Run Text=" don't save anything else to the drive you want to recover. Every new file can overwrite an old one for good."/></TextBlock></Border>
+
+        <TextBlock Style="{StaticResource HelpH}" Text="Four steps"/>
+        <Border Style="{StaticResource Card}" Padding="20,18,20,4"><StackPanel>
+          <DockPanel Margin="0,0,0,16"><Border Style="{StaticResource Num}"><TextBlock Style="{StaticResource NumT}" Text="1"/></Border><StackPanel><TextBlock Style="{StaticResource Term}" Text="Drive"/><TextBlock Style="{StaticResource P}" Text="Choose the drive. After formatting, leave “Formatted, damaged or a while ago” selected."/></StackPanel></DockPanel>
+          <DockPanel Margin="0,0,0,16"><Border Style="{StaticResource Num}"><TextBlock Style="{StaticResource NumT}" Text="2"/></Border><StackPanel><TextBlock Style="{StaticResource Term}" Text="Scan"/><TextBlock Style="{StaticResource P}" Text="A deep scan of a 2 TB USB drive takes several hours. Use “View results now” to look at what has been found so far, then continue the scan."/></StackPanel></DockPanel>
+          <DockPanel Margin="0,0,0,16"><Border Style="{StaticResource Num}"><TextBlock Style="{StaticResource NumT}" Text="3"/></Border><StackPanel><TextBlock Style="{StaticResource Term}" Text="Select"/><TextBlock Style="{StaticResource P}" Text="Choose a folder on the left and a file type at the top, then tick the files you want to keep. Click a file to see a preview."/></StackPanel></DockPanel>
+          <DockPanel Margin="0,0,0,16"><Border Style="{StaticResource Num}"><TextBlock Style="{StaticResource NumT}" Text="4"/></Border><StackPanel><TextBlock Style="{StaticResource Term}" Text="Save"/><TextBlock Style="{StaticResource P}" Text="Choose a folder on another drive. Datino won't let you save to the drive you scanned."/></StackPanel></DockPanel>
+        </StackPanel></Border>
+
+        <TextBlock Style="{StaticResource HelpH}" Text="What the condition means"/>
+        <Border Style="{StaticResource Card}" Padding="20,18,20,4"><StackPanel>
+          <DockPanel Margin="0,0,0,14"><StackPanel Orientation="Horizontal" Width="112" VerticalAlignment="Top"><Ellipse Width="10" Height="10" Fill="#1E8E5A" Margin="0,2,9,0"/><TextBlock Style="{StaticResource Term}" Text="Good"/></StackPanel><TextBlock Style="{StaticResource P}" Text="No damage was detected. Not every file can be checked completely, so open important files once after saving."/></DockPanel>
+          <DockPanel Margin="0,0,0,14"><StackPanel Orientation="Horizontal" Width="112" VerticalAlignment="Top"><Ellipse Width="10" Height="10" Fill="#B7791F" Margin="0,2,9,0"/><TextBlock Style="{StaticResource Term}" Text="Uncertain"/></StackPanel><TextBlock Style="{StaticResource P}" Text="Part of the file may be missing or overwritten. It's worth a try."/></DockPanel>
+          <DockPanel Margin="0,0,0,14"><StackPanel Orientation="Horizontal" Width="112" VerticalAlignment="Top"><Ellipse Width="10" Height="10" Fill="#C0392B" Margin="0,2,9,0"/><TextBlock Style="{StaticResource Term}" Text="Damaged"/></StackPanel><TextBlock Style="{StaticResource P}" Text="The content has been overwritten, erased or encrypted. These files are hidden at first."/></DockPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource P}" Margin="0,12,0,0" Text="Files under “No original name” were recognized only by their content. Their name and folder are lost. Photos are named after the date they were taken, if it is known."/>
+
+        <TextBlock Style="{StaticResource HelpH}" Text="What can't be recovered"/>
+        <Border Style="{StaticResource Card}" Padding="20,18,20,4"><StackPanel>
+          <TextBlock Style="{StaticResource Term}" Text="Fully formatted drives"/><TextBlock Style="{StaticResource P}" Margin="0,1,0,14" Text="If “Quick Format” was turned off, Windows has overwritten everything with zeros."/>
+          <TextBlock Style="{StaticResource Term}" Text="Many SSDs and some USB sticks"/><TextBlock Style="{StaticResource P}" Margin="0,1,0,14" Text="They often erase formatted areas by themselves."/>
+          <TextBlock Style="{StaticResource Term}" Text="Files in several pieces without a file list entry"/><TextBlock Style="{StaticResource P}" Margin="0,1,0,14" Text="If the entry in the old file list is gone, only files that were stored in one piece can be recovered."/>
+          <TextBlock Style="{StaticResource Term}" Text="Names and folders on Mac and Linux drives"/><TextBlock Style="{StaticResource P}" Margin="0,1,0,14" Text="Files on these drives are found by their content only."/>
+        </StackPanel></Border>
+
+        <TextBlock Style="{StaticResource HelpH}" Text="Good to know"/>
+        <Border Style="{StaticResource Card}" Padding="20,18,20,4"><StackPanel>
+          <TextBlock Style="{StaticResource Term}" Text="You can stop a scan and continue later"/><TextBlock Style="{StaticResource P}" Margin="0,1,0,14" Text="Progress is saved and appears under “Previous scans”. The exception is the disk that holds your user folder: nothing is saved there, so that no deleted files are overwritten."/>
+          <TextBlock Style="{StaticResource Term}" Text="A recovered file has disappeared"/><TextBlock Style="{StaticResource P}" Margin="0,1,0,14" Text="Your antivirus program has probably moved it to quarantine. Only restore it if you know for certain where it came from."/>
+          <TextBlock Style="{StaticResource Term}" Text="The drive clicks or keeps disconnecting"/><TextBlock Style="{StaticResource P}" Margin="0,1,0,14" Text="Switch it off. If the data is irreplaceable, contact a data recovery service."/>
+          <TextBlock Style="{StaticResource Term}" Text="Your data stays on your PC"/><TextBlock Style="{StaticResource P}" Margin="0,1,0,14" Text="Datino doesn't connect to the internet. Only the PayPal button below opens a page in your browser."/>
+        </StackPanel></Border>
+
+        <TextBlock x:Name="HelpBeta" Style="{StaticResource HelpH}" Text="Beta version and liability"/>
+        <Border Background="#FFF4DC" BorderBrush="#E8C987" BorderThickness="1" CornerRadius="8" Padding="20,16"><StackPanel>
+          <TextBlock TextWrapping="Wrap" LineHeight="20" Text="Datino File Recovery is a beta version and may contain errors. There is no guarantee that files will be found or that recovered files are complete."/>
+          <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0" Text="The software is provided “as is”, without warranty of any kind. You use it at your own risk. To the extent permitted by law, the author accepts no liability for lost data or any other damage."/>
+        </StackPanel></Border>
+
+        <TextBlock Style="{StaticResource HelpH}" Text="Support this project"/>
+        <Border Style="{StaticResource Card}" Padding="20,16,20,18"><StackPanel>
+          <TextBlock Style="{StaticResource P}" Text="Datino is free and has no paid features. If it helped you, you can support the project with a voluntary payment. The button opens PayPal in your browser."/>
+          <Button x:Name="BtnSupport" Style="{StaticResource Secondary}" Content="Support via PayPal" HorizontalAlignment="Left" Margin="0,12,0,0" ToolTip="https://www.paypal.biz/datinofilerecover"/>
+        </StackPanel></Border>
+
+        <DockPanel Margin="0,34,0,0"><Image x:Name="LogoAbout" Width="72" Height="72" Margin="0,0,16,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <StackPanel VerticalAlignment="Center"><TextBlock x:Name="AboutVersion" Style="{StaticResource H2}"/><TextBlock Text="© 2026 Alexander Gresbek" Margin="0,2,0,0"/><TextBlock Text="Open source under the MIT License" Foreground="{StaticResource Muted}"/></StackPanel></DockPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Fusszeile auf der Startseite -->
+    <Border x:Name="Footer" Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="28,8">
+      <DockPanel LastChildFill="False">
+        <TextBlock Text="Beta version. Use at your own risk, no warranty or liability." Foreground="{StaticResource Muted}" FontSize="12.5" VerticalAlignment="Center"/>
+        <Button x:Name="BtnBeta" Style="{StaticResource Link}" Content="Details" FontSize="12.5" Margin="10,0,0,0"/>
+        <TextBlock DockPanel.Dock="Right" Text="© 2026 Alexander Gresbek" Foreground="{StaticResource Muted}" FontSize="12.5" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Schritt 1 -->
+    <Grid x:Name="PageStart" Grid.Row="1" Margin="28,22,28,22">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="28"/><ColumnDefinition Width="372"/></Grid.ColumnDefinitions>
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+          <TextBlock Style="{StaticResource H1}" Text="Which drive should be scanned?"/>
+          <TextBlock Style="{StaticResource P}" Margin="0,6,0,0" Text="The drive is only read. Datino writes nothing to it."/>
+        </StackPanel>
+        <Border x:Name="AdminBar" DockPanel.Dock="Top" Background="#FFF4DC" BorderBrush="#E8C987" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+          <DockPanel><Button x:Name="BtnAdmin" DockPanel.Dock="Right" Style="{StaticResource Secondary}" Content="Restart as administrator" Padding="14,7" Margin="14,0,0,0"/>
+            <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Text="Drives can only be scanned with administrator rights. Without them you can still open disk images."/></DockPanel>
+        </Border>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
+          <Button x:Name="BtnRefresh" Style="{StaticResource Link}" Content="Refresh drives"/>
+          <Button x:Name="BtnImage" Style="{StaticResource Link}" Content="Open disk image …" Margin="26,0,0,0"/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+          <ItemsControl x:Name="DiskList" Focusable="False">
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <Border Style="{StaticResource Card}" Padding="18,16,18,8" Margin="0,0,0,14">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,12">
+                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" FontSize="24" Foreground="{StaticResource Accent}" Margin="0,0,14,0"/>
+                    <StackPanel><TextBlock Text="{Binding Title}" Style="{StaticResource H2}" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Sub}" Foreground="{StaticResource Muted}"/></StackPanel>
+                  </DockPanel>
+                  <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                      <RadioButton GroupName="Quelle" Style="{StaticResource Pick}" IsChecked="{Binding Chosen, Mode=TwoWay}" Margin="0,0,0,8">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                          <TextBlock Text="{Binding Sub}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,1,0,0"/>
+                          <ProgressBar Height="5" Margin="0,8,0,1" Maximum="1" Value="{Binding Used, Mode=OneWay}" Foreground="#6FA5A8" Visibility="{Binding BarVisibility}"/>
+                        </StackPanel>
+                      </RadioButton>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+      <DockPanel Grid.Column="2">
+        <StackPanel DockPanel.Dock="Top">
+          <TextBlock Style="{StaticResource H2}" Text="What happened?" Margin="0,8,0,10"/>
+          <RadioButton x:Name="ModeDeep" GroupName="Art" Style="{StaticResource Pick}" IsChecked="True" Margin="0,0,0,8">
+            <StackPanel><TextBlock Text="Formatted, damaged or a while ago" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock x:Name="DeepText" Style="{StaticResource P}" Margin="0,3,0,0" Text="Deep scan: reads the whole drive."/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="ModeQuick" GroupName="Art" Style="{StaticResource Pick}">
+            <StackPanel><TextBlock Text="Just deleted by accident" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Style="{StaticResource P}" Margin="0,3,0,0" Text="Quick scan: only checks the file lists. Usually takes a few minutes."/></StackPanel>
+          </RadioButton>
+          <Border x:Name="SystemBar" Background="#FFF4DC" BorderBrush="#E8C987" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,12,0,0" Visibility="Collapsed">
+            <TextBlock TextWrapping="Wrap" Text="Windows is running on this drive. It writes data all the time and can overwrite deleted files. Use the PC as little as possible until you have recovered them."/>
+          </Border>
+          <Button x:Name="BtnStart" Style="{StaticResource Primary}" Content="Start scan" Margin="0,18,0,0" IsEnabled="False"/>
+        </StackPanel>
+        <DockPanel x:Name="SessionBox" Margin="0,28,0,0">
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource H2}" Text="Previous scans" Margin="0,0,0,8"/>
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="SessionList" Focusable="False">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,0,8">
+                  <StackPanel><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Sub}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0"><Button Style="{StaticResource Link}" Content="Open" Tag="open"/><Button Style="{StaticResource Link}" Content="Remove" Tag="remove" Margin="20,0,0,0"/></StackPanel></StackPanel>
+                </Border>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </DockPanel>
+    </Grid>
+
+    <!-- Schritt 2 -->
+    <ScrollViewer x:Name="PageScan" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel MaxWidth="900" Margin="28,30,28,24">
+        <TextBlock x:Name="ScanTitle" Style="{StaticResource H1}"/>
+        <TextBlock x:Name="ScanPhase" Style="{StaticResource P}" Margin="0,6,0,20"/>
+        <DockPanel Margin="0,0,0,10"><TextBlock x:Name="ScanPercent" FontSize="42" FontWeight="Light" VerticalAlignment="Bottom"/>
+          <TextBlock x:Name="ScanLeft" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,9" Foreground="{StaticResource Muted}" FontSize="15"/></DockPanel>
+        <ProgressBar x:Name="ScanBar" Maximum="1"/>
+        <TextBlock x:Name="ScanFacts" Foreground="{StaticResource Muted}" Margin="0,8,0,0"/>
+        <Border x:Name="ScanError" Background="#FDECEA" BorderBrush="#E5A8A1" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,18,0,0" Visibility="Collapsed">
+          <DockPanel><Button x:Name="BtnReconnect" DockPanel.Dock="Right" Style="{StaticResource Secondary}" Content="Try again" Margin="14,0,0,0"/><TextBlock x:Name="ScanErrorText" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel>
+        </Border>
+        <TextBlock Style="{StaticResource H2}" Text="Found so far" Margin="0,28,0,10"/>
+        <Border Style="{StaticResource Card}" Padding="8,16"><UniformGrid x:Name="Counters" Columns="6"/></Border>
+        <DockPanel Margin="0,26,0,10"><TextBlock Style="{StaticResource H2}" Text="Drive map"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Rectangle Width="11" Height="11" Fill="#DCE5E6" RadiusX="2" RadiusY="2"/><TextBlock Text="not read yet" Foreground="{StaticResource Muted}" Margin="6,0,16,0"/>
+            <Rectangle Width="11" Height="11" Fill="#A9C9CA" RadiusX="2" RadiusY="2"/><TextBlock Text="read" Foreground="{StaticResource Muted}" Margin="6,0,16,0"/>
+            <Rectangle Width="11" Height="11" Fill="#0B6B70" RadiusX="2" RadiusY="2"/><TextBlock Text="files found" Foreground="{StaticResource Muted}" Margin="6,0,0,0"/></StackPanel></DockPanel>
+        <Border x:Name="MapHost" Style="{StaticResource Card}" Padding="10" Height="118"/>
+        <DockPanel Margin="0,24,0,0" LastChildFill="False">
+          <Button x:Name="BtnPeek" Style="{StaticResource Primary}" Content="View results now"/>
+          <Button x:Name="BtnPause" Style="{StaticResource Secondary}" Content="Pause" Margin="12,0,0,0" MinWidth="104"/>
+          <Button x:Name="BtnAbort" Style="{StaticResource Link}" Content="End scan" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBlock x:Name="ScanNote" Style="{StaticResource P}" Margin="0,16,0,0"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Zwischenschritt: Ergebnisse aufbereiten -->
+    <StackPanel x:Name="PageBusy" Grid.Row="1" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Width="460">
+      <TextBlock x:Name="BusyTitle" Style="{StaticResource H1}" Text="Preparing results" TextAlignment="Center"/>
+      <TextBlock x:Name="BusyText" Style="{StaticResource P}" TextAlignment="Center" Margin="0,10,0,0"/>
+    </StackPanel>
+
+    <!-- Schritt 3 -->
+    <Grid x:Name="PageResults" Grid.Row="1" Visibility="Collapsed">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Border x:Name="PartialBar" Background="#FFF4DC" BorderBrush="#E8C987" BorderThickness="0,0,0,1" Padding="28,9">
+        <DockPanel><Button x:Name="BtnContinue" DockPanel.Dock="Right" Style="{StaticResource Secondary}" Content="Continue scan" Padding="14,6"/><TextBlock x:Name="PartialText" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel>
+      </Border>
+      <StackPanel Grid.Row="1" Margin="28,14,28,10">
+        <DockPanel>
+          <Grid DockPanel.Dock="Right" Width="250" VerticalAlignment="Top"><TextBox x:Name="Search" Style="{StaticResource Field}" Padding="32,7,8,7" AutomationProperties.Name="Search files"/>
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Margin="12,0" Foreground="{StaticResource Muted}" IsHitTestVisible="False" HorizontalAlignment="Left"/>
+            <TextBlock x:Name="SearchHint" Text="Search name or extension" Margin="35,0" VerticalAlignment="Center" Foreground="#6F8289" IsHitTestVisible="False"/></Grid>
+          <WrapPanel x:Name="Tabs"/>
+        </DockPanel>
+        <WrapPanel Margin="0,12,0,0">
+          <TextBlock Text="Condition:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <CheckBox x:Name="ShowGood" IsChecked="True" Margin="0,0,20,0"/><CheckBox x:Name="ShowUnsure" IsChecked="True" Margin="0,0,20,0"/><CheckBox x:Name="ShowBad" Margin="0,0,20,0"/>
+          <CheckBox x:Name="ShowExisting" ToolTip="Files that are still visible on the drive and don't need to be recovered"/>
+        </WrapPanel>
+      </StackPanel>
+      <Grid Grid.Row="2" Margin="28,0,28,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="250" MinWidth="140"/><ColumnDefinition Width="12"/><ColumnDefinition MinWidth="300"/><ColumnDefinition Width="12"/><ColumnDefinition Width="280" MinWidth="200"/></Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Card}" Padding="8"><TreeView x:Name="Tree" BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource Node}" VirtualizingStackPanel.IsVirtualizing="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+          <TreeView.ItemTemplate><HierarchicalDataTemplate ItemsSource="{Binding Children}" ItemContainerStyle="{StaticResource Node}">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding CountText}" Foreground="#6F8289" Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"/></StackPanel>
+          </HierarchicalDataTemplate></TreeView.ItemTemplate></TreeView></Border>
+        <GridSplitter Grid.Column="1" Width="12" Background="Transparent" HorizontalAlignment="Center"/>
+        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0,2">
+          <Grid>
+            <ListView x:Name="Files" BorderThickness="0" Background="Transparent" SelectionMode="Extended" ItemContainerStyle="{StaticResource Row}" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+              <ListView.View><GridView AllowsColumnReorder="False">
+                <GridViewColumn Width="44"><GridViewColumn.Header><CheckBox x:Name="SelectAll" ToolTip="Select all files shown" AutomationProperties.Name="Select all files shown"/></GridViewColumn.Header>
+                  <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding Selected}" Margin="0,0,0,0" Focusable="False" AutomationProperties.Name="{Binding Name}"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="Name" Width="230"><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="Size" Width="76"><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding SizeText}" Foreground="#546870"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="Modified" Width="128"><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding DateText}" Foreground="#546870"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="Condition" Width="108"><GridViewColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><Ellipse Width="9" Height="9" Fill="{Binding QualityColor}" Margin="0,1,7,0"/><TextBlock Text="{Binding QualityName}"/></StackPanel></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="Folder" Width="260"><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding DirText}" ToolTip="{Binding DirText}" Foreground="#546870" TextTrimming="CharacterEllipsis"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+              </GridView></ListView.View>
+            </ListView>
+            <TextBlock x:Name="EmptyText" Style="{StaticResource P}" TextAlignment="Center" VerticalAlignment="Center" Margin="40" Visibility="Collapsed"/>
+          </Grid>
+        </Border>
+        <GridSplitter Grid.Column="3" Width="12" Background="Transparent" HorizontalAlignment="Center"/>
+        <Border Grid.Column="4" Style="{StaticResource Card}" Padding="16">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Background="#EEF3F3" CornerRadius="6" Height="210" ClipToBounds="True"><Grid>
+              <TextBlock x:Name="PreviewIcon" Style="{StaticResource Icon}" FontSize="44" Foreground="#8FA9AC" HorizontalAlignment="Center"/>
+              <Image x:Name="PreviewImage" Stretch="Uniform" StretchDirection="DownOnly" Margin="6"/>
+              <TextBlock x:Name="PreviewText" FontFamily="Consolas" FontSize="11" Margin="10" TextWrapping="Wrap"/></Grid></Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,14,0,0"><StackPanel>
+              <TextBlock x:Name="DetName" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock x:Name="DetFacts" Style="{StaticResource P}" Margin="0,4,0,0"/>
+              <StackPanel x:Name="DetState" Orientation="Horizontal" Margin="0,12,0,0"><Ellipse x:Name="DetDot" Width="10" Height="10" Margin="0,1,8,0"/><TextBlock x:Name="DetQuality" FontWeight="SemiBold"/></StackPanel>
+              <TextBlock x:Name="DetText" Style="{StaticResource P}" Margin="0,3,0,0"/></StackPanel></ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
+      <Border Grid.Row="3" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="28,13" Margin="0,14,0,0">
+        <DockPanel><Button x:Name="BtnRestore" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Recover …" IsEnabled="False"/>
+          <Button x:Name="BtnNew" DockPanel.Dock="Right" Style="{StaticResource Secondary}" Content="New scan" Margin="0,0,12,0"/>
+          <StackPanel VerticalAlignment="Center"><TextBlock x:Name="SelText" FontWeight="SemiBold"/><TextBlock x:Name="ShownText" Foreground="{StaticResource Muted}"/></StackPanel></DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Schritt 4 -->
+    <ScrollViewer x:Name="PageSave" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel MaxWidth="760" Margin="28,34,28,24">
+        <StackPanel x:Name="SaveSetup">
+          <TextBlock x:Name="SaveTitle" Style="{StaticResource H1}"/>
+          <TextBlock Style="{StaticResource P}" Margin="0,6,0,22" Text="Choose a different drive than the one you scanned, and not one you still want to recover files from."/>
+          <TextBlock Style="{StaticResource H2}" Text="Destination folder" Margin="0,0,0,8"/>
+          <DockPanel><Button x:Name="BtnBrowse" DockPanel.Dock="Right" Style="{StaticResource Secondary}" Content="Choose folder …" Margin="10,0,0,0"/><TextBox x:Name="TargetBox" Style="{StaticResource Field}" AutomationProperties.Name="Destination folder"/></DockPanel>
+          <TextBlock x:Name="TargetInfo" Style="{StaticResource P}" Margin="0,8,0,0"/>
+          <TextBlock Style="{StaticResource H2}" Text="Folder structure" Margin="0,24,0,8"/>
+          <RadioButton x:Name="KeepFolders" GroupName="Ablage" Style="{StaticResource Pick}" IsChecked="True" Margin="0,0,0,8"><StackPanel><TextBlock Text="Restore the original folders" FontWeight="SemiBold"/><TextBlock Style="{StaticResource P}" Text="Files go into the same subfolders as before."/></StackPanel></RadioButton>
+          <RadioButton x:Name="ByType" GroupName="Ablage" Style="{StaticResource Pick}"><StackPanel><TextBlock Text="Sort by type" FontWeight="SemiBold"/><TextBlock Style="{StaticResource P}" Text="One folder for pictures, one for videos, one for documents and so on."/></StackPanel></RadioButton>
+          <DockPanel Margin="0,26,0,0" LastChildFill="False"><Button x:Name="BtnSave" Style="{StaticResource Primary}" Content="Save files"/><Button x:Name="BtnSaveBack" Style="{StaticResource Secondary}" Content="Back to selection" Margin="12,0,0,0"/></DockPanel>
+        </StackPanel>
+        <StackPanel x:Name="SaveRun" Visibility="Collapsed">
+          <TextBlock x:Name="RunTitle" Style="{StaticResource H1}"/>
+          <TextBlock x:Name="RunText" Style="{StaticResource P}" Margin="0,6,0,20" TextTrimming="CharacterEllipsis"/>
+          <ProgressBar x:Name="RunBar" Maximum="1"/>
+          <TextBlock x:Name="RunFacts" Foreground="{StaticResource Muted}" Margin="0,8,0,0"/>
+          <Border x:Name="RunProblems" Background="#FFF4DC" BorderBrush="#E8C987" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,20,0,0" Visibility="Collapsed"><TextBlock x:Name="RunProblemText" TextWrapping="Wrap" LineHeight="20"/></Border>
+          <DockPanel Margin="0,26,0,0" LastChildFill="False">
+            <Button x:Name="BtnRunCancel" Style="{StaticResource Secondary}" Content="Cancel"/>
+            <Button x:Name="BtnOpenTarget" Style="{StaticResource Primary}" Content="Open folder" Visibility="Collapsed"/>
+            <Button x:Name="BtnRunBack" Style="{StaticResource Secondary}" Content="Back to selection" Margin="12,0,0,0" Visibility="Collapsed"/></DockPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>
