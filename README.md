@@ -19,7 +19,7 @@ Datino File Recovery finds files on formatted or damaged drives and copies them 
 
 ## Download and use
 
-1. Download the ZIP file under **Releases** and extract it.
+1. Download the ZIP file from the [**Releases** page](../../releases) and extract it.
 2. Start `Datino.exe` and confirm the Windows prompt. Reading a drive directly requires administrator rights.
 3. Choose the drive, scan it, select your files and save them to **another** drive.
 
